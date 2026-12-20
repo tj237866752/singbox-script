@@ -3574,8 +3574,24 @@ initSingBoxConfig() {
     fi
     if [[ "${autoInstallMode}" == "true" ]]; then
         uuid=$(/etc/v2ray-agent/sing-box/sing-box generate uuid)
-        customEmail="$(echo "${uuid}" | cut -d "-" -f 1)-node"
-        echoContent green " ---> 自动生成随机账号: ${customEmail} (${uuid})"
+        echoContent yellow "\n请设置节点名称前缀（例如 xxx-singbox_tuic 中的 xxx）："
+        echoContent skyBlue "  1. 自动随机生成 [默认，直接回车]"
+        echoContent skyBlue "  2. 手动自定义输入"
+        read -r -p "请选择 [1/2，默认 1]: " customEmailMode
+        if [[ "${customEmailMode}" == "2" ]]; then
+            read -r -p "请输入自定义节点名称前缀（建议英文/数字/下划线，如 US01）: " customEmailInput
+            customEmailInput="${customEmailInput// /}"
+            customEmailInput="${customEmailInput//-/_}"
+            if [[ -n "${customEmailInput}" ]]; then
+                customEmail="${customEmailInput}"
+            else
+                customEmail="$(echo "${uuid}" | cut -d "-" -f 1)-node"
+                echoContent yellow " ---> 输入为空，已改为自动随机生成"
+            fi
+        else
+            customEmail="$(echo "${uuid}" | cut -d "-" -f 1)-node"
+        fi
+        echoContent green " ---> 节点名称前缀: ${customEmail%%-*} (UUID: ${uuid})"
     else
         if [[ -n "${currentUUID}" && -z "${lastInstallationConfig}" ]]; then
             read -r -p "读取到上次用户配置，是否使用上次安装的配置 ？[y/n]:" historyUUIDStatus
